@@ -1,0 +1,43 @@
+// Placeholder for .htaccess
+# ==========================================
+# BigBrew Coffee Management System
+# Apache .htaccess Configuration
+# ==========================================
+
+# Use UTF-8 encoding for all text
+AddDefaultCharset utf-8
+
+# Enable URL rewriting (make sure mod_rewrite is enabled in Apache)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Redirect all direct API calls to the api/ folder
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Optional: clean URLs for /public/api endpoints
+    # Example: /api/products → /public/api/products.php
+    RewriteRule ^api/(.*)$ public/api/$1.php [L]
+
+    # Prevent access to source files (for security)
+    RewriteRule ^src/ - [F,L]
+    RewriteRule ^sql/ - [F,L]
+    RewriteRule ^.*\.sql$ - [F,L]
+</IfModule>
+
+# Disable directory listing
+Options -Indexes
+
+# Protect sensitive files from being served
+<FilesMatch "\.(env|htaccess|ini|sql|bak|config|php~)$">
+    Require all denied
+</FilesMatch>
+
+# Recommended caching rules (optional)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType image/* "access plus 1 month"
+</IfModule>
